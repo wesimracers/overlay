@@ -1,0 +1,23 @@
+bin/
+obj/
+dist/
+# but the newest program lies in the one at the top
+!/dist/
+artifacts/
+TestResults/
+.vs/
+.vscode/
+*.user
+*.suo
+# never commit private data
+*.jsonl
+*.ibt
+*.sto
+*.wsr
+.env
+.env.*
+secrets*
+credentials*.json
+/settings.json
+captures/
+recordings/
