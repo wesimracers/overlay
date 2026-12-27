@@ -275,7 +275,8 @@ internal sealed class Thinker(RadioSetup setup, IRaceAccess race, Func<Heard, Ra
                 answers.Add(new ToolAnswered(call.Id, call.Name, complaint.Length == 0 ? """{"noted":"yes"}""" : Story.Data(("noted", "no"), ("why", complaint)).Json, IsError: complaint.Length > 0));
                 continue;
             }
-            var sheet = await looking;
+            // var sheet = await looking;  // 261227-120102 CLA
+            var sheet = await looking.WaitAsync(inquiry.Stop);  // 261227-120102 CLA
             if (AppTools.Told(call, sheet) is { Length: > 0 } changed) inquiry.Changes(changed);
             answers.Add(new ToolAnswered(call.Id, call.Name, sheet.ForTalk(), IsError: false));
             known.Join(sheet);

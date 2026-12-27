@@ -37,7 +37,8 @@ public sealed class StandingsOverlay : TableOverlay  // 261226-160929 CLA
             new NumberOption("ahead", "Places ahead of you", "", 3, 1, 15, 1),
             new NumberOption("behind", "Places behind you", "", 3, 1, 15, 1),
             new NumberOption("others", "Rows for each other class", "Under the name of the class. 0 = only your own class.", 1, 0, 5, 1),
-            CarColumns.AverageLaps,
+            // CarColumns.AverageLaps,  // 261227-120102 CLA
+            CarColumns.AverageLaps, CarColumns.BestCounts,  // 261227-120102 CLA
             new SwitchOption("best-laps", "Fastest last laps", "The three best last laps of your class above the table.", false),
             new SwitchOption("headers", "Column headers", "", true),
             .. Strips,
