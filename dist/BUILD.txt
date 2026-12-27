@@ -1,4 +1,4 @@
-wesimracers 0.2.0
-built from commit 5969cf73c4ce65574dea09b90c668a36e6bc55e1
-on 2026-12-26, on a Windows machine of GitHub
-SHA-256 36b91e2c9dc6f51dd5262ad4fe24da46d3379557adc972305c9fb4c77780b93d
+wesimracers 0.2.1
+built from commit a4b8ddefaccb8f839305a09192935bbfa4e46dd2
+on 2026-12-27, on a Windows machine of GitHub
+SHA-256 b088065a91eca022dfbb7bbccd47fb5cfbffa22442575eba9565ac6a5a564da6
