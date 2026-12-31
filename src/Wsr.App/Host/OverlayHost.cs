@@ -490,7 +490,8 @@ internal sealed class OverlayHost : IDisposable
     private void Keep(Item item)
     {
         var (settings, screen) = (item.Settings.Copy(), ScreenUnder(item.Place));
-        Placement.Store(settings, item.Place, screen.Area, screen.Id);
+        // Placement.Store(settings, item.Place, screen.Area, screen.Id);  // 261231-193552 CLA
+        Placement.Store(settings, item.Place, screen.Area, screen.Id, item.Overlay.Spec.GrowsDown);  // 261231-193552 CLA
         item.Settings = item.InHand = settings;
         Moved?.Invoke(item.Overlay.Spec.Id, item.Place, screen, settings);
     }

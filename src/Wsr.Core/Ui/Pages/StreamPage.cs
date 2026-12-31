@@ -45,7 +45,9 @@ public sealed class StreamPage : Page
     private readonly ButtonRow _start = new(CommandKind.StartStream);
     private string _opened = "";
 
-    public override string Title => "Stream and phone";
+    public const string Name = "Stream and phone";
+    // public override string Title => "Stream and phone";  // 261231-193552 CLA
+    public override string Title => Name;  // 261231-193552 CLA
     public override int Icon => Shapes.Phone;
     public override double RefreshEvery => 1;
 
@@ -169,8 +171,12 @@ public sealed class StreamPage : Page
         if (ui.Toggle("Overlays in OBS", ref stream.Page.On, "A set of their own for viewers. What you change here does not change what you see while driving.")) app.Save();  // 261227-205420 CLA
         if (!stream.Page.On) return;
         var desk = app.Service<IStreamDesk>();
-        if (ui.RowButton("Put them into OBS", "Each one becomes a box in the scene that is on air. Move and pull it there like your camera. What is there already stays where it is.", desk.Works ? "Working" : "Put them in") && !desk.Works) desk.AddOverlays();
-        if (stream.ObsAddress.Length == 0) ui.Notice("For this the app has to talk to OBS: page Chat, Marks in your stream, OBS Studio. Or copy the addresses below.", UiTheme.Warn, Shapes.Info);
+        if (ui.RowButton("Put them into OBS", "Each one becomes a box in the scene that is on air, larger than on your own screen. Move and pull it there like your camera. What is there already stays where it is.", desk.Works ? "Working" : "Put them in") && !desk.Works) desk.AddOverlays();
+        if (stream.ObsAddress.Length == 0)
+        {
+            ui.Notice("The app does not talk to OBS yet. Connect it once: page Chat, Marks in your stream, OBS Studio. Or copy the addresses below.", UiTheme.Warn, Shapes.Info);
+            if (ui.Button("Connect OBS")) ui.GoTo = "Chat";
+        }
         if (ui.Toggle("Keep my strategy secret", ref stream.HideStrategy, "Rivals may be watching. Fuel, stops and plans stay out of every picture.")) app.Save();
         var metric = stream.Page.Look.MetricUnits;
         if (ui.Segments("Units for viewers", ref metric, [(true, "km/h, litres, °C"), (false, "mph, gallons, °F")]))

@@ -28,13 +28,15 @@ public sealed class ViewsMapTests
     private OverlayStyle Style(params (string Option, string Value)[] options)
     {
         // The size it starts with.
-        var settings = new OverlaySettings { TextSize = _overlay.Spec.HundredPercent };
+        // var settings = new OverlaySettings { TextSize = _overlay.Spec.HundredPercent };  // 261231-193552 CLA
+        var settings = new OverlaySettings { TextSize = _overlay.Spec.HundredPercent, Options = { ["cars"] = "class" } };  // 261231-193552 CLA
         foreach (var (option, value) in options) settings.Options[option] = value;
         return _stage.Style(_overlay, settings: settings);
     }
 
     /// <summary>The ring of the driver: the largest white disc. It comes last, so nothing hides it.</summary>
-    private static DrawCommand Me(DisplayList list) => list.Commands[^3] is { Kind: DrawKind.Shape } ring && ring.Resource == MapOverlay.Disc && ring.Color == Theme.Standard.Key ? ring : throw new InvalidOperationException("The driver is not on top.");
+    // private static DrawCommand Me(DisplayList list) => list.Commands[^3] is { Kind: DrawKind.Shape } ring && ring.Resource == MapOverlay.Disc && ring.Color == Theme.Standard.Key ? ring : throw new InvalidOperationException("The driver is not on top.");  // 261231-193552 CLA
+    private static DrawCommand Me(DisplayList list) => list.Commands[^1] is { Kind: DrawKind.Text } && list.Commands[^3] is { Kind: DrawKind.Shape or DrawKind.Fill } around && around.Color == Theme.Standard.Key ? around : list.Commands[^3] is { Kind: DrawKind.Shape } ring && ring.Resource == MapOverlay.Disc && ring.Color == Theme.Standard.Key ? ring : throw new InvalidOperationException("The driver is not on top.");  // 261231-201156 CLA
 
     /// <summary>To the part of a pixel by which it is moved.</summary>
     private static (float X, float Y) Middle(in DrawCommand command) => (command.Box.X + (command.IsShifted ? command.X0 : 0) + (command.Box.Width / 2f), command.Box.Y + (command.IsShifted ? command.Y0 : 0) + (command.Box.Height / 2f));
@@ -193,7 +195,10 @@ public sealed class ViewsMapTests
                 foreach (var (larger, smaller) in new[] { (now.Item1, small.Item1), (now.Item2, small.Item2), (now.Item3, small.Item3), (now.Item4, small.Item4) }) Assert.InRange(larger / smaller, 1.1f, 1.7f);
             before = now;
         }
-        Assert.Equal(15, Me(Sized(track, 384, 272)).Box.Width);
+        // Assert.Equal(15, Me(Sized(track, 384, 272)).Box.Width);  // 261231-193552 CLA
+        Assert.Equal(15, Me(Sized(track, 384, 272, "rivals")).Box.Width);  // 261231-201156 CLA
+        // With his place in it he is the largest of all.
+        Assert.True(Me(Sized(track, 384, 272)).Box.Width >= 21);
     }
 
     /// <summary>The start size, or any other.</summary>
@@ -485,12 +490,16 @@ public sealed class ViewsMapTests
     }
 
     [Fact]
-    public void The_leader_and_the_neighbours_carry_their_place_and_the_car_he_talks_about_a_ring()
+    // public void The_leader_and_the_neighbours_carry_their_place_and_the_car_he_talks_about_a_ring()  // 261231-193552 CLA
+    public void He_and_his_neighbours_carry_their_place_and_the_car_he_talks_about_a_ring()  // 261231-193552 CLA
     {
         var (me, mine) = (_stage.Race.Me, _stage.Frame.PlayerCar.ClassPosition);
-        int[] places = [.. new[] { 1, mine - 1, mine + 1 }.Where(place => place is > 0 and < 6 && place != mine).Distinct().Order()];
+        // int[] places = [.. new[] { 1, mine - 1, mine + 1 }.Where(place => place is > 0 and < 6 && place != mine).Distinct().Order()];  // 261231-193552 CLA
+        int[] places = [.. new[] { mine - 1, mine, mine + 1 }.Where(place => place is > 0 and < 6)];  // 261231-193552 CLA
         // Far apart from each other and from him.
-        for (var i = 0; i < places.Length; i++) _stage.Frame.Cars[_stage.CarAt(places[i])].LapFraction = (_stage.Frame.Cars[me].LapFraction + (0.2f * (i + 1))) % 1;
+        // for (var i = 0; i < places.Length; i++) _stage.Frame.Cars[_stage.CarAt(places[i])].LapFraction = (_stage.Frame.Cars[me].LapFraction + (0.2f * (i + 1))) % 1;  // 261231-193552 CLA
+        for (var i = 0; i < places.Length; i++)  // 261231-193552 CLA
+            if (places[i] != mine) _stage.Frame.Cars[_stage.CarAt(places[i])].LapFraction = (_stage.Frame.Cars[me].LapFraction + (0.2f * (i + 1))) % 1;
         foreach (var shape in new[] { "map", "strip" })
         {
             Assert.Equal(places, ViewsStage.Texts(Map(new TrackView { Outline = Circle, Corners = [] }, ("shape", shape))).Select(int.Parse).Order());
@@ -507,6 +516,16 @@ public sealed class ViewsMapTests
             }
             Assert.Equal(1, Rings(_stage.Race.Now + 3) - Rings(_stage.Race.Now - 0.1));
         }
+    }
+
+    /// <summary>His words: "the cars must show in yellow-shine", and he can choose the colours of the classes instead.</summary>
+    [Fact]
+    public void The_cars_are_bright_yellow_until_he_wants_the_colours_of_the_classes()
+    {
+        int Yellow(string cars) => Map(new TrackView { Outline = Circle, Corners = [] }, ("cars", cars)).Commands.ToArray().Count(command => command.Color == Rgba.Rgb(0xFFF000));
+        Assert.True(Yellow("bright") >= 5);
+        Assert.Equal(0, Yellow("class"));
+        Assert.Equal("bright", Assert.IsType<ChoiceOption>(_overlay.Spec.Options.Single(option => option.Id == "cars")).Default);
     }
 
     /// <summary>In a fight the next car is right behind the driver's own sign: half of a number would be left.</summary>
@@ -532,6 +551,26 @@ public sealed class ViewsMapTests
                 }
             }
         }
+    }
+
+    /// <summary>His words: "I could only see the 11, so no car position for ahead and behind". All three were on one spot of the map.</summary>
+    [Theory]
+    [InlineData("map"), InlineData("strip")]
+    public void In_a_fight_all_three_places_are_there(string shape)
+    {
+        var (me, mine) = (_stage.Race.Me, _stage.Frame.PlayerCar.ClassPosition);
+        int[] places = [.. new[] { mine - 1, mine, mine + 1 }.Where(place => place is > 0 and < 6)];
+        Assert.True(places.Length > 1);
+        foreach (var here in Enumerable.Range(0, 40).Select(step => step / 40f))
+            foreach (var apart in new[] { 0, 0.002f, 0.01f, 0.03f })
+            {
+                // At the very ends of a strip there is no room beside him.
+                if (shape == "strip" && here is < 0.1f or > 0.9f) continue;
+                _stage.Frame.Cars[me].LapFraction = here;
+                foreach (var place in places) _stage.Frame.Cars[_stage.CarAt(place)].LapFraction = LapPlace.Within(here + ((mine - place) * apart));
+                _overlay = new MapOverlay();
+                Assert.Equal(places, ViewsStage.Texts(Map(new TrackView { Outline = Circle, Corners = [] }, ("shape", shape))).Select(int.Parse).Order());
+            }
     }
 
     [Fact]

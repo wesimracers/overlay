@@ -147,6 +147,8 @@ internal sealed class Parts : IDisposable
             },
         };
         Loop.Watch(target.Follow);
+        var alarm = new AlarmService(app, new Speaker(sound));
+        Loop.Watch(alarm.Follow);
         Loop.Watch(view.Follow);
         chat = new ChatService(app, Loop, Overlays, _web, secrets, folder, new ChatSound(engineer.Microphone, engineer.EarsFor, voice, new Speaker(sound), () => engineer.IsBusy) { Book = Debug }, () => oldApps.Widget);
         var pages = new WebService(Loop, Overlays, secrets);
@@ -222,7 +224,8 @@ internal sealed class Parts : IDisposable
                 lab.FromTheGame.HaveReadFiles();
             }));
         var files = new FolderService(Program.UsualFolder, app.Folders, () => ((IClipDesk)Clip).Folder, () => updates.GameRuns, () => app.Post(static () => MainWindow.Current?.Refresh()));
-        Services = [new DebugService(Debug, Loop, Overlays), recording, buttons, engineer, Ears, target, chat, pages, telemetry, lmu, new SetupService(lab, shops, places.Downloads, () => Loop.Status, () => updates.GameRuns), .. isReal ? [learning] : Array.Empty<IAppService>(), quiet, doctor, new WorkshopService(workshop, tools, code, () => Loop.Status.Driving, (title, words, page) =>
+        // Services = [new DebugService(Debug, Loop, Overlays), recording, buttons, engineer, Ears, target, chat, pages, telemetry, lmu, new SetupService(lab, shops, places.Downloads, () => Loop.Status, () => updates.GameRuns), .. isReal ? [learning] : Array.Empty<IAppService>(), quiet, doctor, new WorkshopService(workshop, tools, code, () => Loop.Status.Driving, (title, words, page) =>  // 261231-193552 CLA
+        Services = [new DebugService(Debug, Loop, Overlays), recording, buttons, engineer, Ears, target, alarm, chat, pages, telemetry, lmu, new SetupService(lab, shops, places.Downloads, () => Loop.Status, () => updates.GameRuns), .. isReal ? [learning] : Array.Empty<IAppService>(), quiet, doctor, new WorkshopService(workshop, tools, code, () => Loop.Status.Driving, (title, words, page) =>  // 261231-193552 CLA
         {
             if (MainWindow.IsInFront) return;
             app.Tell(title, words, page);
