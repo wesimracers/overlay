@@ -182,6 +182,32 @@ public sealed partial class ChatDesk
         SecretChanged(secret);
     });
 
+    /// <summary>Seconds between two looks.</summary>
+    private const double LooksForSignIns = 20;
+    private double _nextSignIns = double.NaN;
+
+    /// <summary>
+    /// Somebody with two Windows accounts signs in on one of them, or begins to share, and the other one finds it: without a new start. Not while he drives. Only what has come or gone counts: whoever renews a
+    /// sign-in looks for a newer one himself.
+    /// </summary>
+    /// <returns>When to look again.</returns>
+    private double LookForSignIns(double now)
+    {
+        // Only for a chat that is on and lacks something: otherwise there is nothing to wait for, and no timer runs.
+        if (!_links.Values.Any(static link => link.Status.Health == Health.Attention))
+        {
+            _nextSignIns = double.NaN;
+            return double.PositiveInfinity;
+        }
+        if (double.IsNaN(_nextSignIns)) _nextSignIns = now + LooksForSignIns;
+        if (now < _nextSignIns) return _nextSignIns;
+        _nextSignIns = now + LooksForSignIns;
+        if (!Driving(now))
+            foreach (var secret in Secrets)
+                if (_world.Secrets.Has(secret) != _kept.Contains(secret)) SecretChanged(secret);
+        return _nextSignIns;
+    }
+
     private void SecretChanged(string secret)
     {
         _changes[secret] = Changes(secret) + 1;
