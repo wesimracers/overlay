@@ -45,7 +45,9 @@ public sealed class StreamPage : Page
     private readonly ButtonRow _start = new(CommandKind.StartStream);
     private string _opened = "";
 
-    public override string Title => "Stream and phone";
+    public const string Name = "Stream and phone";
+    // public override string Title => "Stream and phone";  // 261231-193552 CLA
+    public override string Title => Name;  // 261231-193552 CLA
     public override int Icon => Shapes.Phone;
     public override double RefreshEvery => 1;
 
@@ -88,6 +90,25 @@ public sealed class StreamPage : Page
         var first = desk.First;
         if (ui.RowButton("Starts before OBS", first.Count > 0 ? Format.List(first) : "Nothing yet. Add Streamfog or another program for your camera on the page Scripts, and choose \"When I start my stream\".", "Open Scripts")) ui.GoTo = ScriptsPage.Name;
         if ((first.Count > 0 || ui.Filter.Length > 0) && ui.Slider("Give them time", ref stream.ObsWait, 0, 60, "s", "Then OBS follows, and finds the camera.")) app.Save(ui.SameStep);
+        DrawPart(ui, app, stream, desk);
+    }
+
+    /// <summary>His words: "the racing game plays in triple monitors, if that is stream it is awful, so I must be able to define the area".</summary>
+    private static void DrawPart(Ui ui, IAppModel app, StreamSettings stream, IStreamDesk desk)
+    {
+        using var own = ui.Scope("viewers");
+        var changed = ui.Choice("What viewers get of the game", ref stream.Part, FilmPart.Choices,
+            "Three monitors side by side are a stripe that nobody can watch. With a part, the app cuts the source that shows the game in OBS to it when your stream starts, and it fills the picture. \"All of it\" puts the source back as it stood.");
+        if (stream.Part == FilmPart.Own)
+        {
+            changed |= ui.Slider("Viewers: from the left", ref stream.PartX, 0, 12000, "px");
+            changed |= ui.Slider("Viewers: from the top", ref stream.PartY, 0, 4000, "px");
+            changed |= ui.Slider("Viewers: width", ref stream.PartWidth, 64, 12000, "px");
+            changed |= ui.Slider("Viewers: height", ref stream.PartHeight, 64, 4000, "px", "In dots of the picture that the source has in OBS.");
+        }
+        if (changed) app.Save(ui.SameStep);
+        if (stream.Part != FilmPart.Whole && stream.ObsAddress.Length == 0) ui.Notice("For this the app has to talk to OBS: page Chat, Marks in your stream, OBS Studio.", UiTheme.Warn, Shapes.Info);
+        else if (stream.Part != FilmPart.Whole && ui.Button(desk.Works ? "Working" : "Set it in OBS now") && !desk.Works) desk.SetPart();
     }
 
     private static void DrawHelp(Ui ui)
@@ -145,8 +166,17 @@ public sealed class StreamPage : Page
 
     private void DrawViewers(Ui ui, IAppModel app, StreamSettings stream, IStreamPages pages)
     {
-        if (ui.Toggle("Overlays in OBS", ref stream.Page.On, "Pictures of their own. What you change here does not change what you see while driving.")) app.Save();
+        if (ui.Toggle("Keep my own overlays off the stream", ref stream.OnlyMine, "You see them, OBS does not. They are then missing in your clips and screenshots too.")) app.Save();
+        // if (ui.Toggle("Overlays in OBS", ref stream.Page.On, "Pictures of their own. What you change here does not change what you see while driving.")) app.Save();  // 261227-205420 CLA
+        if (ui.Toggle("Overlays in OBS", ref stream.Page.On, "A set of their own for viewers. What you change here does not change what you see while driving.")) app.Save();  // 261227-205420 CLA
         if (!stream.Page.On) return;
+        var desk = app.Service<IStreamDesk>();
+        if (ui.RowButton("Put them into OBS", "Each one becomes a box in the scene that is on air, larger than on your own screen. Move and pull it there like your camera. What is there already stays where it is.", desk.Works ? "Working" : "Put them in") && !desk.Works) desk.AddOverlays();
+        if (stream.ObsAddress.Length == 0)
+        {
+            ui.Notice("The app does not talk to OBS yet. Connect it once: page Chat, Marks in your stream, OBS Studio. Or copy the addresses below.", UiTheme.Warn, Shapes.Info);
+            if (ui.Button("Connect OBS")) ui.GoTo = "Chat";
+        }
         if (ui.Toggle("Keep my strategy secret", ref stream.HideStrategy, "Rivals may be watching. Fuel, stops and plans stay out of every picture.")) app.Save();
         var metric = stream.Page.Look.MetricUnits;
         if (ui.Segments("Units for viewers", ref metric, [(true, "km/h, litres, °C"), (false, "mph, gallons, °F")]))

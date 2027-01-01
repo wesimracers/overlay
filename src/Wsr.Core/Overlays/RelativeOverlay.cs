@@ -10,7 +10,8 @@ public sealed class RelativeOverlay : TableOverlay  // 261226-160929 CLA
 {
     public override OverlaySpec Spec { get; } = new()
     {
-        Id = "relative", Title = "Relative", Purpose = "Who is near you on the road: fight or let go?", Rate = 10, OnByDefault = true,
+        // Id = "relative", Title = "Relative", Purpose = "Who is near you on the road: fight or let go?", Rate = 10, OnByDefault = true,  // 270101-192315 CLA
+        Id = "relative", Title = "Relative", Purpose = "Who is near you on the road: fight or let go?", Rate = 10, OnByDefault = true, HoldsWhenBusy = false,  // 270101-192315 CLA
         Columns =
         [
             CarColumns.Position, CarColumns.Number, CarColumns.Name, CarColumns.Car, CarColumns.Flag, CarColumns.Rating, CarColumns.Gained, CarColumns.Best, CarColumns.Average, CarColumns.Last,
@@ -23,7 +24,8 @@ public sealed class RelativeOverlay : TableOverlay  // 261226-160929 CLA
         [
             new NumberOption("ahead", "Cars ahead", "", 2, 1, 20, 1),
             new NumberOption("behind", "Cars behind", "", 2, 1, 20, 1),
-            CarColumns.AverageLaps,
+            // CarColumns.AverageLaps,  // 261227-120102 CLA
+            CarColumns.AverageLaps, CarColumns.BestCounts,  // 261227-120102 CLA
             new SwitchOption("headers", "Column headers", "", true),
             .. Strips,
         ],

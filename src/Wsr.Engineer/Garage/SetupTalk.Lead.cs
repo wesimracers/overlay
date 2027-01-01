@@ -465,9 +465,11 @@ internal sealed partial class SetupTalk
         (InCarControl.DiffPreload, "diff-preload"), (InCarControl.EngineMap, "engine-map"),
     ];
 
+    /// <summary>One that a series with a fixed setup lets him turn.</summary>
     private static bool HasDials(PlayerSample player)
     {
-        foreach (var (dial, _) in Cockpit) if (!float.IsNaN(player.Control(dial))) return true;
+        // foreach (var (dial, _) in Cockpit) if (!float.IsNaN(player.Control(dial))) return true;  // 261227-120102 CLA
+        foreach (var (dial, setting) in Cockpit) if (setting == SetupLab.OpenWhenFixed && !float.IsNaN(player.Control(dial))) return true;  // 261227-120102 CLA
         return false;
     }
 
@@ -481,7 +483,8 @@ internal sealed partial class SetupTalk
         _fixedFor = (info.EventKey, info.PlayerCar.Path, info.Track.Key);
         var (facts, count) = (Sheet("cockpit"), 0);
         foreach (var (dial, setting) in Cockpit)
-            if (count < most && !float.IsNaN(race.Frame.Player.Control(dial))) facts.Change($"dial_{++count}", setting, "");
+            // if (count < most && !float.IsNaN(race.Frame.Player.Control(dial))) facts.Change($"dial_{++count}", setting, "");  // 261227-120102 CLA
+            if (count < most && setting == SetupLab.OpenWhenFixed && !float.IsNaN(race.Frame.Player.Control(dial))) facts.Change($"dial_{++count}", setting, "");  // 261227-120102 CLA
         SayNow("fixed.today", facts, 2, InPeace);
     }
 }

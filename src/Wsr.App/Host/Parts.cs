@@ -147,6 +147,8 @@ internal sealed class Parts : IDisposable
             },
         };
         Loop.Watch(target.Follow);
+        var alarm = new AlarmService(app, new Speaker(sound));
+        Loop.Watch(alarm.Follow);
         Loop.Watch(view.Follow);
         chat = new ChatService(app, Loop, Overlays, _web, secrets, folder, new ChatSound(engineer.Microphone, engineer.EarsFor, voice, new Speaker(sound), () => engineer.IsBusy) { Book = Debug }, () => oldApps.Widget);
         var pages = new WebService(Loop, Overlays, secrets);
@@ -195,7 +197,8 @@ internal sealed class Parts : IDisposable
         });
         var stream = new StreamDesk(new StreamSurroundings
         {
-            Settings = () => app.Settings.Stream, FindObs = StreamService.FindObs, ObsRuns = static () => Native.Programs.Runs(["obs64"]), StartObs = StreamService.StartObs, ReadSetup = StreamService.ReadSetup, Web = _web, Secrets = secrets,
+            Settings = () => app.Settings.Stream, Own = ownFolder, FindObs = StreamService.FindObs, ObsRuns = static () => Native.Programs.Runs(["obs64"]), StartObs = StreamService.StartObs, ReadSetup = StreamService.ReadSetup, Web = _web, Secrets = secrets,
+            Pictures = pages.MeasureAsync,
             First = () => scripts.NamesFor(ScriptWhen.StreamStarts), StartFirst = () => scripts.Happened(ScriptWhen.StreamStarts), Cover = () => app.Post(() =>
             {
                 if (app.Settings.Stream.GarageCover) return;
@@ -220,14 +223,16 @@ internal sealed class Parts : IDisposable
                 foreach (var (info, at) in await oldLaps.GameSetupsAsync(stop).ConfigureAwait(false)) lab.FromTheGame.Keep(info, at);
                 lab.FromTheGame.HaveReadFiles();
             }));
-        Services = [new DebugService(Debug, Loop, Overlays), recording, buttons, engineer, Ears, target, chat, pages, telemetry, lmu, new SetupService(lab, shops, places.Downloads, () => Loop.Status, () => updates.GameRuns), .. isReal ? [learning] : Array.Empty<IAppService>(), quiet, doctor, new WorkshopService(workshop, tools, code, () => Loop.Status.Driving, (title, words, page) =>
+        var files = new FolderService(Program.UsualFolder, app.Folders, () => ((IClipDesk)Clip).Folder, () => updates.GameRuns, () => app.Post(static () => MainWindow.Current?.Refresh()));
+        // Services = [new DebugService(Debug, Loop, Overlays), recording, buttons, engineer, Ears, target, chat, pages, telemetry, lmu, new SetupService(lab, shops, places.Downloads, () => Loop.Status, () => updates.GameRuns), .. isReal ? [learning] : Array.Empty<IAppService>(), quiet, doctor, new WorkshopService(workshop, tools, code, () => Loop.Status.Driving, (title, words, page) =>  // 261231-193552 CLA
+        Services = [new DebugService(Debug, Loop, Overlays), recording, buttons, engineer, Ears, target, alarm, chat, pages, telemetry, lmu, new SetupService(lab, shops, places.Downloads, () => Loop.Status, () => updates.GameRuns), .. isReal ? [learning] : Array.Empty<IAppService>(), quiet, doctor, new WorkshopService(workshop, tools, code, () => Loop.Status.Driving, (title, words, page) =>  // 261231-193552 CLA
         {
             if (MainWindow.IsInFront) return;
             app.Tell(title, words, page);
             engineer.Read(words);
         // }), updates];  // 261226-110601 CLA
         // removed  261226-110601 CLA
-        }), Backup, new ScriptService(scripts, () => updates.GameRuns), Clip, new StreamService(stream), updates];
+        }), Backup, new ScriptService(scripts, () => updates.GameRuns), Clip, new StreamService(stream), files, updates];
 
         // What the settings pages ask for.
         app.Offer(cars);
@@ -257,6 +262,7 @@ internal sealed class Parts : IDisposable
         app.Offer<IWorkshopDesk>(workshop);
         app.Offer<IBackupDesk>(backup);
         app.Offer<IScriptDesk>(scripts);
+        app.Offer<IFolderDesk>(files);
         app.Offer<IClipDesk>(Clip);
         app.Offer<IStreamDesk>(stream);
         app.Offer<IOldTelemetry>(learning);

@@ -104,6 +104,8 @@ public sealed record OverlaySpec
     public (string Option, string Value, int Width, int Height) OtherSize { get; init; }
     /// <summary>It draws its panel itself, because that is not a whole box: it has round corners, or ends where nothing more is to be said. So its window is never a plain one, also when the panel is solid.</summary>
     public bool DrawsPanel { get; init; }
+    /// <summary>Its upper edge stays where he has put it, wherever that is on the screen: what is more comes below.</summary>
+    public bool GrowsDown { get; init; }
     /// <summary>Drawn over the game picture without a panel. The driver can choose a solid panel instead.</summary>
     public bool SeeThrough { get; init; }
     /// <summary>Keeps still while the driver brakes or turns hard.</summary>

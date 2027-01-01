@@ -170,7 +170,8 @@ internal sealed unsafe class AppHost : IAppModel, IDisposable
         if (Overlays.FirstOrDefault(overlay => overlay.Spec.Id == id)?.Spec is not { } spec) return;
         Settings.Change(spec, game, settings =>
         {
-            Placement.Store(settings, place, screen.Area, screen.Id);
+            // Placement.Store(settings, place, screen.Area, screen.Id);  // 261231-193552 CLA
+            Placement.Store(settings, place, screen.Area, screen.Id, spec.GrowsDown);  // 261231-193552 CLA
             settings.SetSize(size);
         }, Settings.Layouts.Find(known => known.Name == layout));
         Save();

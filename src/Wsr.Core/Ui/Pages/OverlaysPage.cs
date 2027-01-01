@@ -214,6 +214,10 @@ public sealed class OverlaysPage : Page
         ui.Space(8);
         var foot = ui.Take(ui.Px(36));
         ui.LinkAt(foot.X + ui.Px(12), foot.Y, foot.Height, layouts.Count == 0 ? OwnLayout : "Add a layout", out var add);
+        // Whoever looks for the overlays of his stream looks here first.
+        var stream = ui.Take(ui.Px(30));
+        ui.LinkAt(stream.X + ui.Px(12), stream.Y, stream.Height, "Overlays for viewers in OBS", out var forViewers);
+        if (forViewers) ui.GoTo = StreamPage.Name;
         if (!add) return;
         AddLayout(app);
         // Its name, and the way back to the normal one, stand above the list.

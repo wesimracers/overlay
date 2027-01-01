@@ -13,7 +13,7 @@ public sealed class DeltaOverlay : Overlay
     public override OverlaySpec Spec { get; } = new()
     {
         // Id = "delta", Title = "Delta", Purpose = "Are you faster or slower than your best lap?", Rate = 5, FreeSize = (230, 24), Least = (0.5f, 0.85f),  // 261226-201731 CLA
-        Id = "delta", Title = "Delta", Purpose = "Are you faster or slower than your best lap?", Rate = 5, FreeSize = (230, 24), Least = (0.5f, 0.85f), DrawsPanel = true,  // 261226-201731 CLA
+        Id = "delta", Title = "Delta", Purpose = "Are you faster or slower than your best lap?", Rate = 5, HoldsWhenBusy = false, FreeSize = (230, 24), Least = (0.5f, 0.85f), DrawsPanel = true,  // 270101-164026 CLA
         Options =
         [
             // new ChoiceOption("against", "Compare with", "With ~ no lap counts yet, so it is the fastest one that does not.", "session",  // 261226-160929 CLA

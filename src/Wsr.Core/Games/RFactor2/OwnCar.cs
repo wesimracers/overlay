@@ -104,6 +104,9 @@ internal sealed class OwnCar
         if (_battery) player.BatteryFraction = Math.Clamp(battery, 0, 1);
         if (Raw.Flag(car, CarAt.Overheating)) player.Trouble |= CarTrouble.WaterHot;
         if (Raw.Flag(car, CarAt.PartLost)) player.Trouble |= CarTrouble.PartLost;
+        player.Dents = 0;
+        for (var i = 0; i < 8; i++) player.Dents |= Math.Min(car[CarAt.Dents + i], (byte)2) << (4 * i);
+        if (Raw.Double(car, CarAt.ImpactClock) is > 0 and var impact) (player.ImpactAt, player.ImpactRight, player.ImpactForward) = ((float)impact, -Raw.Number(car, CarAt.ImpactPlace), -Raw.Number(car, CarAt.ImpactPlace + 16));
         foreach (var dent in car.Slice(CarAt.Dents, 8)) player.Trouble |= dent switch { 0 => 0, 1 => CarTrouble.BodyDamage, _ => CarTrouble.BodyDamage | CarTrouble.HeavyBodyDamage };
     }
 
@@ -166,7 +169,8 @@ internal sealed class OwnCar
             player.WheelSpeed[i] = -Raw.Number(wheel, WheelAt.Rotation) * Radius(i, wheel, rolling ? player.ForwardSpeed : float.NaN);
             player.Ground[i] = GroundUnder(wheel);
             if (Raw.Flag(wheel, WheelAt.Flat)) player.Trouble |= (CarTrouble)((int)CarTrouble.FlatLeftFront << i);
-            if (Raw.Flag(wheel, WheelAt.Gone)) player.Trouble |= CarTrouble.PartLost;
+            // if (Raw.Flag(wheel, WheelAt.Gone)) player.Trouble |= CarTrouble.PartLost;  // 270101-192315 CLA
+            if (Raw.Flag(wheel, WheelAt.Gone)) player.Trouble |= CarTrouble.PartLost | (CarTrouble)((int)CarTrouble.GoneLeftFront << i);  // 270101-192315 CLA
         }
         // All four at nothing: not worn out, but not measured.
         if (tread == 0) Array.Fill(player.TyreWear, float.NaN);

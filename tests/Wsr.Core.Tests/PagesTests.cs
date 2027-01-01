@@ -423,7 +423,7 @@ public sealed class PagesTests
     [InlineData("Fuel")]
     [InlineData("Info")]
     [InlineData("Weather")]
-    [InlineData("Sectors")]
+    [InlineData("Compare")]
     public void Every_column_that_is_shown_has_two_arrows_that_move_it(string title)
     {
         var app = App();
@@ -520,7 +520,8 @@ public sealed class PagesTests
     public void A_change_in_a_layout_leaves_the_normal_layout_alone()
     {
         var app = App();
-        var stage = Open("Overlays", app).Click("Own layout for a car or session").Click("Race");
+        // var stage = Open("Overlays", app).Click("Own layout for a car or session").Click("Race");  // 261231-193552 CLA
+        var stage = Open("Overlays", app).ScrollTo("Own layout for a car or session", 300, 400).Click("Own layout for a car or session").Click("Race");  // 261231-193552 CLA
         // "Race" is also a page in the menu: the tick box is the one further to the right.
         if (app.Settings.Layouts[0].When.Sessions.Count == 0) stage.Open("Overlays").Click(stage.Find("Qualifying")!.Value.Right + 60, stage.Find("Qualifying")!.Value.Y + 10);
         stage.Click("Relative");
@@ -605,7 +606,8 @@ public sealed class PagesTests
     public void The_button_moves_the_layout_that_is_shown()
     {
         var app = App();
-        Open("Overlays", app).Click("Own layout for a car or session").Click("Move overlays on screen");
+        // Open("Overlays", app).Click("Own layout for a car or session").Click("Move overlays on screen");  // 261231-193552 CLA
+        Open("Overlays", app).ScrollTo("Own layout for a car or session", 300, 400).Click("Own layout for a car or session").Click("Move overlays on screen");  // 261231-193552 CLA
         Assert.Equal(new AppCommand(CommandKind.EditLayout, AppCommand.PlacesOf(Sim.None, "Layout 1")), Assert.Single(app.Commands));
     }
 
