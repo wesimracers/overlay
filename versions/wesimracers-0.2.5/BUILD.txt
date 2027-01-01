@@ -1,0 +1,4 @@
+wesimracers 0.2.5
+built from commit c23e3373237653a19c8f45455996a522d3abcf6f
+on 2026-12-31, on a Windows machine of GitHub
+SHA-256 69ef196587016d92d28a2bdff0c7a2f0faf246929dcf457d015411bc13957dd8

@@ -53,7 +53,8 @@ public sealed class SectorBoard(RaceState race) : RaceModule(race)
     {
         get
         {
-            if (Race.Me < 0 || Waits(Race.Me) || Current(Race.Me) is not (>= 0 and var now)) return float.NaN;
+            if (Race.Me < 0 || Current(Race.Me) is not (>= 0 and var now)) return float.NaN;
+            // The new lap runs already while the time of the last one is still on its way.
             var left = Frame.Player.CurrentLapTime;
             for (var sector = 0; sector < now; sector++) left -= _cars[Race.Me]!.Running[sector];
             return left >= 0 ? left : float.NaN;

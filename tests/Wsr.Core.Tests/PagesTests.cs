@@ -423,7 +423,7 @@ public sealed class PagesTests
     [InlineData("Fuel")]
     [InlineData("Info")]
     [InlineData("Weather")]
-    [InlineData("Sectors")]
+    [InlineData("Compare")]
     public void Every_column_that_is_shown_has_two_arrows_that_move_it(string title)
     {
         var app = App();
